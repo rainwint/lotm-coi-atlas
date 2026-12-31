@@ -193,7 +193,7 @@
         return `
         <article class="atlas-card ${hasArt ? 'has-artifact-art' : ''}" style="border-left:3px solid ${it.color}">
           ${hasArt ? `<button type="button" class="artifact-art-frame" data-art-zoom="${it.id}" title="点击全屏鉴赏神器静物油画">
-            <img src="artifacts/${it.id}.jpg" loading="lazy" alt="${it.name}">
+            <img src="artifacts/${it.id}.jpg?v=2" loading="lazy" alt="${it.name}">
             <span class="artifact-art-badge">🖼 典藏油画</span>
           </button>` : ''}
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;">
@@ -223,7 +223,7 @@
         btn.addEventListener('click', () => {
           const it = list.find(x => x.id === btn.dataset.artZoom);
           if (!it) return;
-          document.getElementById('aaMainImg').src = `artifacts/${it.id}.jpg`;
+          document.getElementById('aaMainImg').src = `artifacts/${it.id}.jpg?v=2`;
           document.getElementById('aaTitle').textContent = it.code === '神奇物品' ? it.name : `${it.code} · ${it.name}`;
           document.getElementById('aaMeta').textContent = `${it.grade} · ${it.origin || ''}`;
           document.getElementById('aaAbility').textContent = it.ability || '';
