@@ -1,6 +1,6 @@
 # 诡秘之主 × 宿命之环 · 典藏档案馆 部署与离线使用指南
 
-本项目为纯前端零构建（HTML / CSS / JS / WebGL / Web Audio / SVG）静态典藏应用，内置 **153 幅定制油画**（130 位人物肖像 + 20 件封印物与传奇名舰静物 + 3 幅架构级底画：中世纪奥术古羊皮纸世界海图、灰雾之上源堡青铜长桌、文艺复兴宇宙神系天球星盘），并内置 **PWA 离线缓存**（`manifest.json` + `sw.js` `lotm-coi-atlas-v47`）。
+本项目为纯前端零构建（HTML / CSS / JS / WebGL / Web Audio / SVG）静态典藏应用，内置 **153 幅定制油画**（130 位人物肖像 + 20 件封印物与传奇名舰静物 + 3 幅架构级底画：中世纪奥术古羊皮纸世界海图、灰雾之上源堡青铜长桌、文艺复兴宇宙神系天球星盘），并内置 **PWA 离线缓存**（`manifest.json` + `sw.js` `lotm-coi-atlas-v48`）。
 
 ## 1. 在线访问（GitHub Pages）
 - 线上地址：<https://rainwint.github.io/lotm-coi-atlas/>
