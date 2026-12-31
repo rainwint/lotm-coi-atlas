@@ -1,5 +1,5 @@
 // Network-first Service Worker：开发更新即时生效，断网自动回退本地缓存
-const CACHE_NAME = 'lotm-coi-atlas-v48';
+const CACHE_NAME = 'lotm-coi-atlas-v49';
 const CORE_ASSETS = [
   './',
   './index.html',
