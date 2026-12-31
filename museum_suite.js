@@ -390,7 +390,7 @@
       if (incArts) {
         parts.push(`<section class="pb-chapter"><h2>卷二 · 封印物与神奇物品档案室（${artsList.length} 件 · 含 ${ARTIFACT_ART.size} 幅静物油画）</h2><div class="pb-char-grid">` +
           artsList.map(a => ARTIFACT_ART.has(a.id)
-            ? `<div class="pb-entry-art"><img src="artifacts/${escHtml(a.id)}.jpg" alt="${escHtml(a.name)}"><div><strong>${escHtml(a.code)} · ${escHtml(a.name)}</strong><small>${escHtml(a.grade)} · ${escHtml(a.origin || '')}</small><p>能力：${escHtml(a.ability)}｜代价：${escHtml(a.downside)}</p></div></div>`
+            ? `<div class="pb-entry-art"><img src="artifacts/${escHtml(a.id)}.jpg?v=2" alt="${escHtml(a.name)}"><div><strong>${escHtml(a.code)} · ${escHtml(a.name)}</strong><small>${escHtml(a.grade)} · ${escHtml(a.origin || '')}</small><p>能力：${escHtml(a.ability)}｜代价：${escHtml(a.downside)}</p></div></div>`
             : `<div class="pb-entry"><strong>${escHtml(a.code)} · ${escHtml(a.name)}</strong><small>${escHtml(a.grade)} · ${escHtml(a.origin || '')}</small><p>能力：${escHtml(a.ability)}｜代价：${escHtml(a.downside)}</p></div>`).join('') +
           `</div></section>`);
       }
