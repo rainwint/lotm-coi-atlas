@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="book1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#d4af37" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>诡秘之主 × 宿命之环 · 全人物设定与关系星图</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=u18" />
+  <link rel="stylesheet" href="atelier_luxury.css?v=u1" />
+  <link rel="stylesheet" href="epic_suite.css?v=u2" />
+  <link rel="stylesheet" href="transcend_suite.css?v=u1" />
+</head>
+<body>
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+  <div class="corruption-overlay" id="corruptionOverlay"></div>
+  <div class="whisper-layer" id="whisperLayer"></div>
+  <div class="theme-wave-overlay" id="themeWaveOverlay" aria-hidden="true"></div>
+
+  <!-- 逆走四步 · 入雾开屏仪式（首次访问显示，可一键跳过） -->
+  <div class="ritual-gate" id="ritualGate" role="dialog" aria-label="入雾仪式">
+    <div class="ritual-mist-left"></div>
+    <div class="ritual-mist-right"></div>
+    <div class="ritual-core">
+      <div class="ritual-sigil-ring">
+        <svg viewBox="0 0 220 220" aria-hidden="true">
+          <circle cx="110" cy="110" r="102" fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-dasharray="4 6"/>
+          <circle cx="110" cy="110" r="82" fill="none" stroke="currentColor" stroke-opacity="0.55"/>
+          <polygon points="110,18 190,156 30,156" fill="none" stroke="currentColor" stroke-opacity="0.32"/>
+          <polygon points="110,202 190,64 30,64" fill="none" stroke="currentColor" stroke-opacity="0.32"/>
+        </svg>
+        <span class="ritual-center-glyph">◎</span>
+      </div>
+      <h2 class="ritual-title">逆走四步 · 叩响灰雾之门</h2>
+      <p class="ritual-mantra" id="ritualMantra">轻触下方四枚脚印，默念转运颂词以推开源堡雾幕</p>
+      <div class="ritual-steps" id="ritualSteps">
+        <button class="ritual-step-btn" data-rstep="0">第一步</button>
+        <button class="ritual-step-btn" data-rstep="1">第二步</button>
+        <button class="ritual-step-btn" data-rstep="2">第三步</button>
+        <button class="ritual-step-btn" data-rstep="3">第四步</button>
+      </div>
+      <button class="ritual-skip-btn" id="ritualSkipBtn">跳过仪式，直接进入</button>
+    </div>
+  </div>
+
+  <!-- 🏛 「源堡 · 灰雾神殿」3D WebGL 圣殿封面 & 穿门进入 -->
+  <div class="palace-cover" id="palaceCover" role="dialog" aria-label="源堡灰雾神殿 3D 封面" aria-hidden="true">
+    <canvas id="palace3dCanvas" aria-label="源堡灰雾神殿 3D WebGL 模型"></canvas>
+    <canvas id="palaceHudCanvas" aria-hidden="true"></canvas>
+    <button class="pill-btn active palace-sfx-toggle" id="palaceSfxToggle" data-sfx-custom="1" title="一键开关全站交互音效 (快捷键 M)">
+      <span id="palaceSfxIcon">♪</span>
+      <span id="palaceSfxLabel">音效·开</span>
+    </button>
+    <div class="palace-mist-flash" id="palaceMistFlash" aria-hidden="true"></div>
+    <div class="palace-hud-top">
+      <div class="palace-eyebrow">LORD OF MYSTERIES × CIRCLE OF INEVITABILITY</div>
+      <h1 class="palace-title">源堡 · 灰雾档案馆</h1>
+      <p class="palace-sub">拖拽 360° 环视神殿与斑驳青铜长桌 · WASD 自由漫步并点击桌面圣物 · 推开光之门步入档案</p>
+      <div class="palace-cam-bar" id="palaceCamBar">
+        <button class="era-btn active" data-pcam="overview" data-sfx-custom="1">❖ 殿堂全景</button>
+        <button class="era-btn" data-pcam="fool" data-sfx-custom="1">👑 愚者主位视角</button>
+        <button class="era-btn" data-pcam="table" data-sfx-custom="1">🪑 青铜长桌近景</button>
+        <button class="era-btn" data-pcam="gate" data-sfx-custom="1">🚪 光之门与光茧</button>
+        <button class="era-btn" id="palaceWalkBtn" data-pcam="walk" data-sfx-custom="1" title="进入第一人称漫步：WASD / 方向键移动，鼠标拖拽环顾">🚶 自由漫步 (WASD)</button>
+        <button class="era-btn palace-knock-btn" id="palaceKnockBtn" data-sfx-custom="1">🔔 轻敲青铜长桌</button>
+      </div>
+    </div>
+    <div class="palace-hotspots" id="palaceHotspots"></div>
+    <div class="palace-prayer-toast" id="palacePrayerToast" aria-live="polite"></div>
+    <div class="palace-bottom-bar">
+      <button class="btn-primary palace-enter-btn" id="palaceEnterBtn" data-sfx-custom="1">✦ 推开灰雾之门 · 步入档案馆</button>
+      <div class="palace-quick-pills">
+        <button class="pill-btn" data-pjump="graph">关系星图</button>
+        <button class="pill-btn" data-pjump="graph3d">3D 灵界星穹</button>
+        <button class="pill-btn" data-pjump="table">青铜长桌</button>
+        <button class="pill-btn" data-pjump="atlas">68 封印物密室</button>
+      </div>
+      <button class="ritual-skip-btn" id="palaceSkipBtn">直接跳过封面</button>
+    </div>
+  </div>
+
+  <!-- 阿蒙单片镜入侵横幅 -->
+  <div class="amon-banner" id="amonBanner" aria-live="polite">
+    <span class="amon-monocle">🧐</span>
+    <span id="amonText">“你的理智不错，不如借我戴一会儿吧？”</span>
+    <button class="btn-primary" id="amonDismissBtn" style="padding:5px 12px;font-size:0.76rem;">赞美愚者 · 驱散窃取</button>
+  </div>
+
+  <!-- 顶部主导航 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-sigil" id="brandSigil" title="愚者与宿命之环">◎</div>
+      <div>
+        <div class="brand-title">诡秘之主 × 宿命之环</div>
+        <div class="brand-sub">LORD OF MYSTERIES &amp; CIRCLE OF INEVITABILITY · 全书人物谱系</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="四大沉浸空间">
+      <button class="nav-tab active" data-space="star">星图推演</button>
+      <button class="nav-tab" data-space="world">尘世秘境</button>
+      <button class="nav-tab" data-space="codex">典籍图鉴</button>
+      <button class="nav-tab" data-space="career">非凡生涯</button>
+    </nav>
+
+    <div class="topbar-controls">
+      <button class="pill-btn" id="oracleOpenBtn" title="全局灵视神谕检索 (⌘K / Ctrl+K)">
+        <span>⌘K</span>
+        <span>灵视</span>
+      </button>
+      <button class="pill-btn career-pill" id="careerPill" title="点击查看非凡者晋升之路与文字推理剧本">
+        <span id="careerPillText">序列9 · 占卜家 0%</span>
+      </button>
+      <button class="pill-btn" id="bgmToggle" title="打开/收起 主题歌单播放器">
+        <span id="bgmIcon">♫</span>
+        <span id="bgmLabel">雾都歌单</span>
+      </button>
+      <button class="pill-btn active" id="globalSfxToggle" data-sfx-custom="1" title="一键开关全站拟真交互音效（快捷键 M，与背景音乐独立）">
+        <span id="globalSfxIcon">♪</span>
+        <span id="globalSfxLabel">音效·开</span>
+      </button>
+      <button class="pill-btn" id="palaceOpenBtn" title="返回 3D 源堡灰雾神殿建筑封面">
+        <span>❖</span>
+        <span>3D神殿</span>
+      </button>
+      <button class="pill-btn active" id="themeToggle" title="循环切换四套沉浸皮肤：雾都黑金 / 特里尔绯红 / 源堡银白 / 白银雷暴">
+        <span>雾都黑金</span>
+      </button>
+      <div class="tools-menu-wrap">
+        <button class="pill-btn" id="toolsMenuBtn" aria-expanded="false" aria-controls="toolsPopover" title="展开低频工具箱（手账 / 防剧透 / 音效 / 设置）">
+          <span>⋯</span>
+          <span>工具箱</span>
+        </button>
+        <div class="tools-popover" id="toolsPopover" role="menu">
+          <button class="pill-btn" id="spoilerToggle" title="开启后隐藏终局、晋升真相与身份反转">
+            <span id="spoilerIcon">👁</span>
+            <span id="spoilerLabel">完整剧透</span>
+          </button>
+          <button class="pill-btn" id="journalOpenBtn" title="查看我的灵界手账并导出 Markdown / PDF">
+            <span>❖</span>
+            <span>我的手账</span>
+          </button>
+          <button class="pill-btn active" id="sfxToggleBtn" data-sfx-custom="1" title="开关拟真微音效（开门 / 翻牌 / 翻页 / 敲桌 / 雷击 / 铜哨）">
+            <span id="sfxIcon">♪</span>
+            <span id="sfxLabel">音效·开</span>
+          </button>
+          <button class="pill-btn" id="spiritLensBtn" title="按 V 键或点击开启全站灵视透视镜">
+            <span id="lensIcon">◎</span>
+            <span id="lensLabel">灵视透镜 (V)</span>
+          </button>
+          <button class="pill-btn" id="nightReadBtn" title="开启深夜伴读暗房模式（大字暖光 + 夜雨壁炉 + 助眠定时）">
+            <span id="nightIcon">☽</span>
+            <span id="nightLabel">深夜伴读</span>
+          </button>
+          <button class="pill-btn" id="prefsOpenBtn" title="灵视外观与星图偏好设置">
+            <span>⚙</span>
+            <span>偏好设置</span>
+          </button>
+          <button class="pill-btn" id="tourOpenBtn" title="三步快速漫游导览">
+            <span>🧭</span>
+            <span>漫游导览</span>
+          </button>
+          <button class="pill-btn" id="syncKeyOpenBtn" title="生成/导入灰雾跨设备同步密匙">
+            <span>🔑</span>
+            <span>同步密匙</span>
+          </button>
+        </div>
+      </div>
+      <div class="sanity-box" id="sanityBox" title="点击恢复灵性（浏览外神档案会轻微触发低语效果）">
+        <span>灵性</span>
+        <div class="sanity-track"><div class="sanity-fill" id="sanityFill"></div></div>
+        <strong id="sanityNum">100</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- 二级空间胶囊子导航 -->
+    <div class="sub-nav" id="subNavBar" aria-label="子视图切换"></div>
+
+    <!-- ============ 视图零：灰雾神殿 · 电影级首页总览门户 ============ -->
+    <section id="view-home" class="view-panel">
+      <div id="homePortalRoot"></div>
+    </section>
+
+    <!-- ============ 视图一：交互式人物关系星图 ============ -->
+    <section id="view-graph" class="view-panel active">
+      <div class="section-head">
+        <div>
+          <h1>双部人物关系星图</h1>
+          <p>
+            可自由拖拽节点、滚轮缩放、点击任意人物查看完整档案与序列演变；悬停高亮直接关联，下方图例可筛选关系类型。切换「第一部 / 第二部」可清晰辨别回归角色与新增角色。
+          </p>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-chip"><strong id="statChars">80</strong><span>收录人物</span></div>
+          <div class="stat-chip"><strong id="statRels">0</strong><span>因果连线</span></div>
+          <div class="stat-chip"><strong id="statUnlocked">0</strong><span>图鉴收集</span></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="era-switch" role="group" aria-label="卷数切换">
+          <button class="era-btn active" data-era="all">双部全景</button>
+          <button class="era-btn" data-era="1">第一部 · 诡秘</button>
+          <button class="era-btn" data-era="2">第二部 · 宿命</button>
+        </div>
+        <input id="graphSearch" class="search-input" type="search" placeholder="按 / 快捷搜索姓名、代号、途径…" />
+        <select id="factionFilter" class="select-input">
+          <option value="all">全部阵营</option>
+        </select>
+        <button class="pill-btn" id="focusKleinBtn" title="只看克莱恩的 1 跳直连关系">克莱恩圈</button>
+        <button class="pill-btn" id="focusLumianBtn" title="只看卢米安的 1 跳直连关系">卢米安圈</button>
+        <button class="pill-btn" id="highTierOnlyBtn" title="一键仅高亮天使、序列0真神与旧日支柱">✦ 天使及以上</button>
+        <select id="egoCenterSelect" class="select-input" style="max-width:136px;padding:6px 8px;font-size:0.76rem;" title="选择任意中心人物生成 1 跳 / 2 跳子星图"></select>
+        <button class="pill-btn" id="ego1HopBtn" title="查看选中人物的 1 跳关系圈">1跳圈</button>
+        <button class="pill-btn" id="ego2HopBtn" title="查看选中人物的 2 跳关系网">2跳圈</button>
+        <button class="pill-btn" id="exportGraphPngBtn" title="导出当前关系星图为高清典藏海报 PNG">↓ 星图海报</button>
+        <button class="pill-btn" id="cinemaTourBtn" title="开启星图电影级自动镜头导览">▶ 史诗导览</button>
+        <button class="pill-btn" id="graph3dToggleBtn" title="切换 2D 平面星图与 3D 灵界星穹模式">✦ 3D 星穹</button>
+        <button class="pill-btn" id="relaxLayoutBtn" title="执行力导向碰撞斥力算法，一键消除节点重叠">✦ 智能舒展</button>
+        <button class="pill-btn" id="resetLayoutBtn">↻ 重排星图</button>
+      </div>
+
+      <!-- 双人最短因果路径查找条 -->
+      <div class="path-finder-bar">
+        <span class="pf-label">⌖ 因果寻径</span>
+        <select id="pfStart" class="select-input"></select>
+        <span style="color:var(--accent-bright)">↔</span>
+        <select id="pfEnd" class="select-input"></select>
+        <button class="btn-primary" id="pfRunBtn" style="padding:6px 14px;font-size:0.8rem;">查找最短路径</button>
+        <button class="btn-ghost" id="pfClearBtn" style="padding:6px 11px;font-size:0.78rem;">清除高亮</button>
+        <button class="pill-btn" id="pfCompareBtn" title="并排对比两位角色的途径、位阶、共同联系人与因果链">⚖ 双人对比</button>
+        <div id="pfResult" class="pf-result"></div>
+      </div>
+
+      <!-- 阵营聚落折叠 / 展开控制条 -->
+      <div class="cluster-chips-bar" id="clusterChips"></div>
+
+      <div class="graph-wrap" id="graphWrap">
+        <svg id="graphSvg" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(212,175,55,0.45)"/>
+              <stop offset="100%" stop-color="rgba(212,175,55,0)"/>
+            </radialGradient>
+            <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <g id="viewport">
+            <g id="bgRings"></g>
+            <g id="edgeLayer"></g>
+            <g id="edgeLabelLayer"></g>
+            <g id="nodeLayer"></g>
+          </g>
+        </svg>
+
+        <canvas id="graph3dCanvas" class="graph-3d-canvas" aria-label="3D 灵界星穹"></canvas>
+        <div class="graph-3d-hud" id="graph3dHud">
+          <span>拖拽旋转星穹 · 滚轮缩放 · 点击星辰打开档案</span>
+          <button class="btn-ghost" id="graph3dSpinBtn" style="padding:3px 9px;font-size:0.72rem;">⏸ 暂停自转</button>
+        </div>
+
+        <div class="cinema-tour-bar" id="cinemaTourBar" aria-live="polite"></div>
+
+        <div class="graph-legend" id="graphLegend"></div>
+
+        <div class="graph-zoom-tools">
+          <button class="zoom-btn" id="zoomInBtn" title="放大">＋</button>
+          <button class="zoom-btn" id="zoomOutBtn" title="缩小">－</button>
+          <button class="zoom-btn" id="zoomResetBtn" title="复位视角">⌖</button>
+        </div>
+
+        <div class="graph-tooltip" id="graphTooltip">
+          <div class="tt-name"></div>
+          <div class="tt-sub"></div>
+        </div>
+
+        <button class="roselle-scrap" data-diary="d1" style="top:14px;left:14px;" title="发现一张散落的中文日记残页！">📜 残页Ⅰ</button>
+
+        <!-- 角落鹰眼缩略雷达图 (点击平移视角) -->
+        <div class="graph-minimap" id="graphMinimapWrap" title="点击雷达图任意位置快速平移视角">
+          <svg id="graphMinimap" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+
+      <!-- 纪元推演时间轴播放器 (1349 -> 1360+) -->
+      <div class="era-scrubber" id="eraScrubber">
+        <div class="es-top">
+          <button class="btn-primary" id="esPlayBtn" style="padding:6px 14px;font-size:0.8rem;">▶ 推演纪元</button>
+          <span class="es-year-badge" id="esYearBadge">双部全景 · 全部星辰</span>
+          <input type="range" id="esSlider" min="0" max="6" step="1" value="6" aria-label="纪元推演滑块" />
+          <button class="btn-ghost" id="esExitBtn" style="padding:5px 10px;font-size:0.76rem;">显示全景</button>
+        </div>
+        <div class="es-desc" id="esDesc">拖动滑块或点击「▶ 推演纪元」，亲眼观看 1349 廷根微光 → 1352 源堡成神 → 1358 特里尔绯红星团点亮的命运轨迹。</div>
+        <div class="es-focus-chips" id="esFocusChips"></div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：双部镜像与神级伏笔回收链 ============ -->
+    <section id="view-mirror" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>双部叙事镜像 · 跨卷伏笔回收链</h2>
+          <p>
+            从小说架构师视角并排拆解《诡秘之主》与《宿命之环》的呼应、变奏与镜像，以及埋藏跨越数百章的神级伏笔回收脉络（遵循右上角防剧透开关）。
+          </p>
+        </div>
+      </div>
+      <div class="mirror-grid" id="mirrorContainer"></div>
+      <div class="section-head" style="margin-top:28px;">
+        <div>
+          <h2>七大跨卷神级伏笔链</h2>
+          <p>每一处看似随手的闲笔，都是乌贼在命运棋盘上提前落下的伏子。</p>
+        </div>
+      </div>
+      <div class="foreshadow-grid" id="foreshadowContainer"></div>
+    </section>
+
+    <!-- ============ 视图：古羊皮纸世界地图 ============ -->
+    <section id="view-map" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>古羊皮纸世界海图 · 关键地标与传说图鉴</h2>
+          <p>
+            基于中世纪奥术波特兰海图（Carta Marina × 维多利亚暗调油画）重新绘就：点击发光黄铜地标或紫金异象印记，探索 18 处关键地理坐标、深海妖物、魔狼古影、绯红血月与正神神威。
+          </p>
+        </div>
+      </div>
+      <div class="route-controls-bar">
+        <button class="btn-primary" id="routeKleinBtn" style="padding:6px 12px;font-size:0.78rem;">✦ 克莱恩足迹线</button>
+        <button class="btn-ghost" id="routeLumianBtn" style="padding:6px 12px;font-size:0.78rem;">♾ 卢米安足迹线</button>
+        <button class="btn-ghost" id="routeClearBtn" style="padding:6px 10px;font-size:0.76rem;">清除航线</button>
+        <span class="map-toolbar-divider" aria-hidden="true"></span>
+        <button class="btn-ghost map-layer-btn active" id="mapToggleLandmarksBtn" style="padding:6px 10px;font-size:0.76rem;">📍 地标坐标 (18)</button>
+        <button class="btn-ghost map-layer-btn active" id="mapToggleMythsBtn" style="padding:6px 10px;font-size:0.76rem;">🐉 神祇与妖物 (8)</button>
+        <button class="btn-ghost" id="mapFullscreenBtn" style="padding:6px 10px;font-size:0.76rem;">🔍 全屏鉴赏海图</button>
+        <span class="route-caption" id="mapRouteCaption">点击上方按钮，在羊皮纸海图上点亮两位主角跨越两部书的旅途航线，或切换地标与神怪图鉴层。</span>
+      </div>
+      <div class="world-map-grid">
+        <div class="bronze-table-wrap map-parchment-frame" style="position:relative;">
+          <svg id="worldMapSvg" viewBox="0 0 920 520" preserveAspectRatio="xMidYMid meet"></svg>
+          <button class="roselle-scrap" data-diary="d2" style="bottom:14px;right:14px;" title="海图角落夹着一页泛黄中文残页！">📜 残页Ⅱ</button>
+        </div>
+        <aside class="path-card" id="mapDetailCard">
+          <h3 style="color:var(--accent-bright);margin-bottom:6px;">请选择地图上的任意地标</h3>
+          <p style="font-size:0.86rem;color:var(--text-muted);">点击左侧海图中的发光坐标，查看当地风物、大事件与常驻角色。</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ 视图二·专题：青铜长桌 · 马甲对照 · 名梗词典 ============ -->
+    <section id="view-table" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>青铜长桌 · 塔罗会 22 席位</h2>
+          <p>
+            灰雾之上古老的青铜长桌俯视图，囊括初代核心与第二部新晋席位（战车卢米安、女皇芙兰卡与小阿卡那下属）。点击任意落座的高背椅即可展开该人物档案。
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-ghost" id="tableFullscreenBtn" style="white-space:nowrap;">🔍 全屏鉴赏长桌</button>
+          <button class="btn-primary" id="openTarotMeetingBtn" style="white-space:nowrap;">✦ 开启「周一 15:00 · 塔罗例会」</button>
+        </div>
+      </div>
+      <div class="bronze-table-wrap map-parchment-frame" style="position:relative;">
+        <svg id="bronzeTableSvg" viewBox="0 0 1100 540" preserveAspectRatio="xMidYMid meet"></svg>
+        <button class="roselle-scrap" data-diary="d3" style="bottom:14px;left:14px;" title="长桌边缘遗落了一页中文笔记！">📜 残页Ⅲ</button>
+      </div>
+
+      <div id="canonSandtableRoot" style="margin-top:26px;"></div>
+
+      <div class="section-head" style="margin-top:30px;">
+        <div>
+          <h2>马甲与多重身份对照</h2>
+          <p>
+            《诡秘》系列最具魅力的“一人千面”：从克莱恩的七大经典马甲到卢米安的双途径破环之路，点击切换各阶段身份卡片。
+          </p>
+        </div>
+      </div>
+      <div class="disguise-grid" id="disguiseContainer"></div>
+
+      <div class="section-head" style="margin-top:30px;">
+        <div>
+          <h2>书友黑话与名梗词典</h2>
+          <p>每一句耳熟能详的台词背后，都是一段让人会心一笑或热泪盈眶的故事。</p>
+        </div>
+      </div>
+      <div class="atlas-grid" id="memesContainer"></div>
+
+      <div class="section-head" style="margin-top:30px;">
+        <div>
+          <h2>隐秘组织与正神教会谱系</h2>
+          <p>贯穿双部的 10 大正神教会、隐秘结社与穿越者阵营，点击任意成员即可直达人物档案抽屉。</p>
+        </div>
+      </div>
+      <div class="atlas-grid" id="orgsContainer"></div>
+    </section>
+
+    <!-- ============ 视图：历史孔隙 · 原著封神名场面沉浸剧场 ============ -->
+    <section id="view-theater" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>历史孔隙 · 封神名场面沉浸剧场</h2>
+          <p>
+            精选两部书最催泪、最燃的 8 大经典名场面，支持电影字幕感逐幕演绎、自动切换对应原创配乐与一键有声朗读。
+          </p>
+        </div>
+      </div>
+      <div class="theater-layout">
+        <div class="theater-list" id="theaterList"></div>
+        <div class="theater-stage" id="theaterStage">
+          <p style="color:var(--text-muted);text-align:center;">请从左侧选择一幕经典名场面开启放映。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：命运蝴蝶效应 · 原著意难平 IF 线推演沙盘 ============ -->
+    <section id="view-iflab" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>命运蝴蝶效应 · 原著意难平 IF 线沙盘</h2>
+          <p>精选两部书最令读者难忘的 6 个历史分叉点，拨动命运齿轮对比「正史对照组」与「IF 分叉线」，展开三级连锁剧变并导出平行世界观测报告。</p>
+        </div>
+      </div>
+      <div id="ifLabRoot"></div>
+    </section>
+
+    <!-- ============ 视图：仪式魔法与献祭祭坛互动工坊 ============ -->
+    <section id="view-altar" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>仪式魔法与献祭祭坛 · 互动工坊</h2>
+          <p>亲手挑选祈祷神明、摆放蜡烛与纯露精油、献上对应祭品、开启灵性之墙并逐句默念三段式尊名，体验原著最迷人的神秘学仪式（慎呼外神尊名！）。</p>
+        </div>
+      </div>
+      <div id="altarWorkshopRoot"></div>
+    </section>
+
+    <!-- ============ 视图二·新：全书大事记时间线 ============ -->
+    <section id="view-chronicles" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>全书大事记 · 三纪元历史轴</h2>
+          <p>
+            从第三纪背刺之夜与第四纪四皇之战，到第一部《诡秘之主》（1349–1352）与第二部《宿命之环》（1358–1360+），将 130 位人物的命运串联进宏大历史脉络。点击相关人物即可直达档案。
+          </p>
+        </div>
+        <button class="roselle-scrap inline-scrap" data-diary="d4" title="书页夹层里的泛黄残页！">📜 残页Ⅳ</button>
+      </div>
+      <div class="section-head" style="margin-top:0;">
+        <div>
+          <h2>1349–1360+ 命运长河 · 七线时空并行泳道</h2>
+          <p>点击任意年份切片，立刻同屏对照克莱恩（7 大马甲）、塔罗会、阿蒙亚当、正神神战、卢米安小队与星界外神在同一时刻各自在经历什么。</p>
+        </div>
+      </div>
+      <div class="atlas-group" style="margin-bottom:26px;" id="fateRiverSection">
+        <div id="fateRiverRoot"></div>
+      </div>
+      <div class="atlas-group" style="margin-bottom:26px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div class="atlas-group-title" style="border-left-color:var(--accent-bright);margin:0;">全书 16 卷分卷拆解导览</div>
+          <div class="era-switch" id="volumesFilterBar" role="group" aria-label="分卷筛选">
+            <button class="era-btn active" data-vol-book="all">全部 16 卷</button>
+            <button class="era-btn" data-vol-book="1">第一部 · 8 卷</button>
+            <button class="era-btn" data-vol-book="2">第二部 · 8 卷</button>
+          </div>
+        </div>
+        <div class="volumes-grid" id="volumesContainer"></div>
+      </div>
+      <div id="chroniclesContainer"></div>
+    </section>
+
+    <!-- ============ 视图：维多利亚精装翻书 & 实体打印工坊 ============ -->
+    <section id="view-grimoire" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>❖ 维多利亚精装典藏翻书 &amp; 实体打印工坊</h2>
+          <p>拟真双页 3D 翻阅 130 人物图录、16 卷分卷拆解、18 篇罗塞尔日记与 76 件封印物密档（含 20 件典藏静物油画）；下方支持一键排版导出《双部精装设定全书》PDF 与《3×3 可裁切实体塔罗牌组》PDF！</p>
+        </div>
+      </div>
+      <div id="grimoireRoot"></div>
+    </section>
+
+    <!-- ============ 视图二：人物发展路径与序列演变 ============ -->
+    <section id="view-paths" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>序列晋升与命运轨迹</h2>
+          <p>
+            梳理主要角色在《诡秘之主》与《宿命之环》中的途径起点、关键晋升节点、阵营转换与终局归宿。开启右上角「防剧透」可自动模糊终局关键转折。
+          </p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input id="pathSearch" class="search-input" type="search" placeholder="筛选人物或途径（如：猎人 / 占卜家 / 魔女）" />
+        <select id="pathFactionFilter" class="select-input">
+          <option value="all">全部阵营</option>
+        </select>
+        <select id="pathBookFilter" class="select-input">
+          <option value="all">双部全部</option>
+          <option value="1">仅第一部登场</option>
+          <option value="2">仅第二部新增</option>
+          <option value="both">跨双部回归</option>
+        </select>
+      </div>
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </section>
+
+    <!-- ============ 视图二·补：途径与魔药总览 ============ -->
+    <section id="view-atlas" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>22 条完整非凡途径 · 互换模拟与源质</h2>
+          <p>
+            收录全部 22 条经典途径与第二部核心外神途径「宿命之环」，顶部内置相邻途径互换与疯狂风险沙盘，下方附九大源质代表与经典 0 级封印物图鉴。
+          </p>
+        </div>
+        <button class="roselle-scrap inline-scrap" data-diary="d5" title="典籍页角藏着一张罗塞尔残页！">📜 残页Ⅴ</button>
+      </div>
+
+      <!-- 22 条相邻途径互换与晋升模拟器 -->
+      <div class="swapper-panel" id="pathwaySwapper">
+        <div class="swapper-head">
+          <h3>⇄ 相邻途径互换与晋升模拟器</h3>
+          <span class="mini-tag">涵盖 9 大源质与全部 22 条经典途径</span>
+        </div>
+        <div class="swapper-controls">
+          <label class="swapper-field">
+            <span>当前途径</span>
+            <select id="swapFrom" class="select-input"></select>
+          </label>
+          <span class="swapper-arrow">→</span>
+          <label class="swapper-field">
+            <span>目标途径</span>
+            <select id="swapTo" class="select-input"></select>
+          </label>
+          <label class="swapper-field">
+            <span>转途径时机</span>
+            <select id="swapStage" class="select-input">
+              <option value="low">中低序列（序列 9–5）</option>
+              <option value="demigod" selected>半神阶段（序列 4–3）</option>
+              <option value="angel">天使阶段（序列 2–1）</option>
+            </select>
+          </label>
+        </div>
+        <div class="swapper-verdict" id="swapVerdict"></div>
+        <div class="swapper-cases" id="swapCases"></div>
+      </div>
+
+      <div id="atlasContainer"></div>
+      <div class="atlas-group" style="margin-top:28px;">
+        <div class="atlas-group-title" style="border-left-color:var(--accent-secondary)">九大源质代表 &amp; 经典封印物</div>
+        <div class="atlas-grid" id="artifactsContainer"></div>
+      </div>
+      <div class="atlas-group" style="margin-top:28px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div class="atlas-group-title" style="border-left-color:#e05263;margin:0;">封印物与神奇物品完整档案室（77 件 · 含 12 件典藏静物油画）</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="era-switch" id="artifactGradeTabs">
+              <button class="era-btn active" data-agrade="all">全部</button>
+              <button class="era-btn" data-agrade="0级">0级</button>
+              <button class="era-btn" data-agrade="1级">1级</button>
+              <button class="era-btn" data-agrade="2级">2级</button>
+              <button class="era-btn" data-agrade="3级">3级</button>
+              <button class="era-btn" data-agrade="神奇物品">神奇物品</button>
+              <button class="era-btn" data-agrade="book2">第二部专属</button>
+            </div>
+            <input id="artifactSearchInput" class="search-input" style="max-width:200px;padding:6px 10px;font-size:0.78rem;" type="search" placeholder="搜编号/名称/能力…" />
+          </div>
+        </div>
+        <div id="artifact3dShowcase" class="artifact-3d-strip"></div>
+        <div class="atlas-grid" id="artifactsArchiveGrid"></div>
+      </div>
+      <div class="atlas-group" style="margin-top:28px;">
+        <div class="atlas-group-title" style="border-left-color:#b55cff">尊名祈祷词集（点击高危外神尊名将触发低语与灵性下降）</div>
+        <div class="atlas-grid" id="honorificsContainer"></div>
+      </div>
+      <div class="atlas-group" style="margin-top:28px;">
+        <div class="atlas-group-title" style="border-left-color:#8ab89f">经典途径「扮演法」核心准则速查</div>
+        <div class="atlas-grid" id="actingRulesContainer"></div>
+      </div>
+      <div class="atlas-group" style="margin-top:28px;">
+        <div class="atlas-group-title" style="border-left-color:#fb7185">外神恩赐途径体系（6 条 · 第二部扩展）</div>
+        <div class="atlas-grid" id="outerBoonsGrid"></div>
+      </div>
+      <div class="atlas-group" style="margin-top:28px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div class="atlas-group-title" style="border-left-color:#d4af37;margin:0;">22 条经典途径 · 半神与真神高序列权柄速查</div>
+          <input id="authoritySearchInput" class="search-input" style="max-width:220px;padding:6px 10px;font-size:0.78rem;" type="search" placeholder="搜索途径/源质/权柄关键词…" />
+        </div>
+        <div class="atlas-grid" id="highSeqAuthorityGrid"></div>
+      </div>
+      <div class="atlas-group" style="margin-top:28px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div class="atlas-group-title" style="border-left-color:#c084fc;margin:0;">22 途径中高级晋升仪式全典（序列 5 → 序列 0）</div>
+          <input id="ritualsArchiveSearch" class="search-input" style="max-width:240px;padding:6px 10px;font-size:0.78rem;" type="search" placeholder="搜途径/仪式名（如：美人鱼/陵墓）…" />
+        </div>
+        <div class="atlas-grid" id="ritualsArchiveGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：宇宙神系与源质星盘 ============ -->
+    <section id="view-pantheon" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>宇宙神系 · 三大支柱与源质星盘</h2>
+          <p>
+            由原初造物主分裂出的三大支柱、九大源质及星界外神旧日层级图谱。点击任意星盘节点，右侧联动展开其下辖途径、代表封印物、地上组织与关键人物。
+          </p>
+        </div>
+        <button class="btn-ghost" id="pantheonFullscreenBtn" style="white-space:nowrap;">🔍 全屏鉴赏星盘</button>
+      </div>
+      <div class="pantheon-layout">
+        <div class="pantheon-svg-wrap map-parchment-frame">
+          <svg id="pantheonSvg" viewBox="0 0 760 620" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <aside class="path-card" id="pantheonDetail">
+          <h3 style="color:var(--accent-bright);margin-bottom:6px;">请选择星盘中的任意节点</h3>
+          <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;">中心为原初造物主，内环为三大支柱，外环为九大源质与宿命之环外神旧日。</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ 视图：神秘学硬核百科（货币换算 / 古语 / 爵位与神职） ============ -->
+    <section id="view-encyclopedia" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>神秘学硬核百科 · 货币 / 古语 / 爵位与神职</h2>
+          <p>
+            汇集原著世界观中最考究的生活与神秘细节：鲁恩金镑与因蒂斯费尔金实时购买力换算、五大神秘学语言，以及北大陆贵族爵位与正神教会神职阶梯对照表。
+          </p>
+        </div>
+      </div>
+      <div class="career-panel" id="currencyCalcBox" style="margin-bottom:24px;"></div>
+      <div class="section-head" style="margin-top:10px;">
+        <div>
+          <h2>五大神秘学古语速查</h2>
+          <p>不同古老语言在仪式魔法、祷言与冥想中有着截然不同的共鸣权柄。</p>
+        </div>
+      </div>
+      <div class="atlas-grid" id="languagesGrid"></div>
+      <div class="section-head" style="margin-top:28px;">
+        <div>
+          <h2>贵族爵位与七大教会神职阶梯</h2>
+          <p>一图看清贝克兰德社交名利场与黑夜/烈阳/风暴教会的森严等级。</p>
+        </div>
+      </div>
+      <div class="hierarchies-grid" id="hierarchiesGrid"></div>
+
+      <div class="section-head" style="margin-top:30px;">
+        <div>
+          <h2>✉ 灵界特色信使图鉴（16 大代表）</h2>
+          <p>收录双部最具记忆点的 16 位灵界信使与跨界传信体系（有实名者保留原名，并醒目标注显著特征形态与特别出场），点击按钮可吹响「阿兹克铜哨」随机召唤一位信使送来灰雾来信！</p>
+        </div>
+        <button class="btn-primary" id="summonMessengerBtn" style="white-space:nowrap;">✦ 吹响阿兹克铜哨 · 召唤信使</button>
+      </div>
+      <div id="messengerLetterBox" class="career-panel" style="display:none;margin-bottom:16px;"></div>
+      <div class="atlas-grid" id="messengersGrid"></div>
+    </section>
+
+    <!-- ============ 视图三：塔罗人物图鉴墙 ============ -->
+    <section id="view-gallery" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>古典塔罗人物图鉴</h2>
+          <p>
+            130 位核心人物档案卡与专属典藏油画立绘已 100% 满编点亮（另含 12 件顶级神器静物油画，总计 142 幅统一画风维多利亚暗调古典油画）。点击右上角「美术馆巡展」可进入活体魔画鉴赏与典藏壁纸工坊；在「灵视游乐场」猜中角色即可点亮金印收集度。
+          </p>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-chip"><strong id="galleryUnlockedCount">0 / 80</strong><span>已点亮金印</span></div>
+          <button class="roselle-scrap inline-scrap" data-diary="d6" title="图鉴封底的罗塞尔绝笔残页！">📜 残页Ⅵ</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input id="gallerySearch" class="search-input" type="search" placeholder="搜索人物、尊名、台词关键词…" />
+        <select id="galleryFactionFilter" class="select-input">
+          <option value="all">全部阵营</option>
+        </select>
+        <select id="galleryStatusFilter" class="select-input">
+          <option value="all">全部状态</option>
+          <option value="alive">存活</option>
+          <option value="asleep">沉睡</option>
+          <option value="fallen">陨落</option>
+          <option value="ascended">成神 / 晋升</option>
+          <option value="cosmic">外神 / 意志</option>
+        </select>
+        <select id="galleryTierFilter" class="select-input" title="按神性位阶筛选">
+          <option value="all">全部位阶</option>
+          <option value="pillar">👑 支柱 / 旧日</option>
+          <option value="god">✦ 序列0 · 真神 / 古神</option>
+          <option value="angel">◈ 序列1–2 · 天使</option>
+          <option value="mortal">· 半神 / 凡人</option>
+        </select>
+        <button class="pill-btn" id="galleryFavBtn" title="仅显示我收藏的人物">★ 我的收藏</button>
+        <button class="btn-primary" id="openWorkshopBtn" style="padding:6px 12px;font-size:0.78rem;">＋ 创造原创非凡者</button>
+        <button class="pill-btn" id="exportDataBtn" title="导出你的收集金印、收藏与读后笔记 JSON">↓ 备份进度</button>
+        <label class="pill-btn" style="cursor:pointer;" title="导入之前备份的 JSON 进度">
+          <span>↑ 恢复进度</span>
+          <input type="file" id="importDataInput" accept="application/json" style="display:none;" />
+        </label>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- ============ 视图：非凡生涯（扮演法晋升 RPG + 文字推理剧本 + 彩蛋收集） ============ -->
+    <section id="view-career" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>非凡生涯 · 扮演法晋升之路</h2>
+          <p>
+            选择你的专属非凡途径，你在全站的每一次探索——查阅档案、猜谜、连线、推理剧本、收集罗塞尔日记——都会消化魔药。晋升至序列 7 及以上时，青铜长桌将为你点亮专属高背椅席位！
+          </p>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-chip"><strong id="diaryCountStat">0 / 6</strong><span>罗塞尔日记</span></div>
+          <div class="stat-chip"><strong id="careerSeqStat">序列9</strong><span>当前位阶</span></div>
+        </div>
+      </div>
+
+      <div class="career-panel" id="careerPanel"></div>
+
+      <div class="section-head" style="margin-top:28px;">
+        <div>
+          <h2>灰雾悬赏 · 扮演任务板</h2>
+          <p>完成下列探索与推演委托即可领取额外魔药消化度，加速晋升序列 7 并在青铜长桌点亮专属席位！</p>
+        </div>
+      </div>
+      <div class="quests-grid" id="questsContainer"></div>
+
+      <div class="section-head" style="margin-top:28px;">
+        <div>
+          <h2>迷你互动文字推理剧本</h2>
+          <p>亲身置身《廷根夜雾》《科尔杜循环》《贝克兰德大雾霾》与《特里尔镜中歌剧》，每个抉择都会影响灵性值、消化度与最终命运结局。</p>
+        </div>
+      </div>
+      <div class="stories-grid" id="storiesContainer"></div>
+
+      <div class="section-head" style="margin-top:28px;">
+        <div>
+          <h2>灰雾神秘学考级 · 序列 9 → 序列 0 认证</h2>
+          <p>随机抽取 10 道双部核心真题，交卷后自动评定序列等级、显示详细错题解析，并支持一键导出烫金考级证书 PNG！</p>
+        </div>
+      </div>
+      <div class="career-panel" id="examContainer"></div>
+
+      <div class="section-head" style="margin-top:28px;">
+        <div>
+          <h2>神秘学成就勋章墙（12 枚）</h2>
+          <p>全站探索、推理、调配魔药与收听雨声均会解锁对应勋章，已解锁勋章将自动烫金印在你的「塔罗会名片 PNG」上！</p>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-chip"><strong id="achCountStat">0 / 12</strong><span>已获勋章</span></div>
+        </div>
+      </div>
+      <div class="achievements-grid" id="achievementsGrid"></div>
+
+      <div class="section-head" style="margin-top:28px;">
+        <div>
+          <h2>罗塞尔中文日记收集册 &amp; 灵魂彩蛋</h2>
+          <p>6 页泛黄残页散落在关系星图、世界海图、青铜长桌、大事记、途径典籍与塔罗图鉴角落，集齐有惊喜！</p>
+        </div>
+      </div>
+      <div class="diary-shelf" id="diaryShelf"></div>
+
+      <div class="section-head" style="margin-top:24px;">
+        <div>
+          <h2>《罗塞尔大帝日记全辑》（18 篇编年典藏）</h2>
+          <p>汇集全站 6 页寻宝残页与 12 篇补全核心名篇，按年份完整还原黄涛从初醒吐槽、工业革命、洞察神秘到白枫宫绝笔的一生。点击任意卡片即可翻阅羊皮纸并一键朗读。</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div class="era-switch" id="diaryArchiveTabs">
+            <button class="era-btn active" data-dstage="all">全部 18 篇</button>
+            <button class="era-btn" data-dstage="early">早年工业</button>
+            <button class="era-btn" data-dstage="secret">神之秘辛</button>
+            <button class="era-btn" data-dstage="late">晚年绝境</button>
+          </div>
+          <input id="diaryArchiveSearch" class="search-input" style="max-width:190px;padding:6px 10px;font-size:0.78rem;" type="search" placeholder="搜日记关键词…" />
+        </div>
+      </div>
+      <div class="atlas-grid" id="diaryArchiveGrid" style="margin-bottom:14px;"></div>
+      <div class="career-actions-row">
+        <button class="btn-primary" id="exportMemberCardBtn">✦ 生成我的塔罗会名片 PNG</button>
+        <button class="btn-ghost" id="replayRitualBtn">◎ 重温「逆走四步」入雾仪式</button>
+        <button class="btn-ghost" id="triggerAmonBtn">🧐 召唤阿蒙彩蛋演练</button>
+        <button class="btn-ghost" id="prayFoolBtn">✦ 向灰雾提交一段本地祈祷</button>
+      </div>
+      <div id="prayReplyBox" class="pray-reply" style="display:none;"></div>
+    </section>
+
+    <!-- ============ 视图：明斯克街 15 号 · 诡秘人生模拟器 (Roguelike) ============ -->
+    <section id="view-lifesim" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>🎩 明斯克街 15 号 · 诡秘人生模拟器</h2>
+          <p>按周推进的维多利亚神秘学经营 Roguelike：从 1349 年兜里仅余数镑的新人起步，接委托赚金镑、逛聚会凑配方主材、践行扮演法并抵御阿蒙与失控风险，冲击 8 大典藏结局并导出烫金结案卡 PNG！</p>
+        </div>
+      </div>
+      <div id="lifeSimRoot"></div>
+    </section>
+
+    <!-- ============ 视图四：互动游戏游乐场 ============ -->
+    <section id="view-games" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>灵视游乐场</h2>
+          <p>
+            四重神秘学小互动：扮演法途径测试、线索猜人物（解锁图鉴金印）、限时因果连线挑战，以及贯穿全站的「外神污染 / 灵性值」彩蛋。
+          </p>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-chip"><strong id="gameScoreTotal">0</strong><span>因果积分</span></div>
+          <div class="stat-chip"><strong id="gameWhisperBtn" style="cursor:pointer;font-size:0.9rem;">触发低语</strong><span>灵性测试</span></div>
+        </div>
+      </div>
+
+      <div class="games-grid">
+        <!-- 游戏0：灰雾牌局 · 非凡者 3v3 回合制策略对战 -->
+        <article class="game-card game-card-wide" id="battleCard">
+          <h3><span>⚔ 灰雾牌局 · 非凡者 3v3 回合制策略对战</span><span id="battleTurnBadge" class="mini-tag">准备就绪</span></h3>
+          <p class="game-sub">自选 3 位非凡者组建小队（或随机编组），运用各途径招牌技能（纸人免伤、烈焰挑衅、安抚治疗、窃取灵性、空间闪烁等）展开回合博弈！</p>
+          <div id="battleBody"></div>
+        </article>
+
+        <!-- 游戏1：扮演法途径测试 -->
+        <article class="game-card" id="quizCard">
+          <h3><span>✦ 灵视测验 · 扮演法匹配</span><span id="quizStepBadge" class="mini-tag">1 / 6</span></h3>
+          <p class="game-sub">回答 6 道情境题，测出你在诡秘世界中最契合的非凡途径与塔罗身份。</p>
+          <div class="quiz-progress"><div id="quizProgressBar" style="width: 16%;"></div></div>
+          <div id="quizBody"></div>
+        </article>
+
+        <!-- 游戏2：塔罗猜谜 -->
+        <article class="game-card" id="guessCard">
+          <h3><span>◈ 线索猜谜 · 图鉴解锁</span><span id="guessStreakBadge" class="mini-tag">连胜 0</span></h3>
+          <p class="game-sub">根据模糊立绘与渐进线索猜出人物，答对即可点亮该人物的图鉴收集金印。</p>
+          <div id="guessBody"></div>
+        </article>
+
+        <!-- 游戏3：因果连线挑战 -->
+        <article class="game-card" id="matchCard">
+          <h3><span>♾ 因果连线挑战（共 6 关）</span><span id="matchTimerBadge" class="mini-tag">45s</span></h3>
+          <p class="game-sub">在倒计时内依次点击左右两栏人物，配对他们之间真实的隐藏因果！</p>
+          <div id="matchBody"></div>
+        </article>
+
+        <!-- 游戏4：塔罗每日命运抽签 + 纪念图导出 -->
+        <article class="game-card" id="dailyCard">
+          <h3><span>☽ 塔罗每日命运抽签</span><span id="dailyDateBadge" class="mini-tag">今日</span></h3>
+          <p class="game-sub">向灰雾之上虔诚祈祷，抽取你的今日专属角色塔罗牌与扮演箴言，支持导出 PNG 纪念卡。</p>
+          <div id="dailyBody"></div>
+        </article>
+
+        <!-- 游戏5：宿命对决 / 推演生成器 -->
+        <article class="game-card" id="duelCard">
+          <h3><span>⚔ 宿命对决 · 因果推演</span><span class="mini-tag">趣味模拟</span></h3>
+          <p class="game-sub">选择任意两位角色进入灰雾擂台，依据位阶与经典剧情羁绊生成趣味对决战报（含多组隐藏彩蛋）。</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="duelA" class="select-input" style="flex:1;min-width:120px;"></select>
+            <strong style="color:var(--accent-bright)">VS</strong>
+            <select id="duelB" class="select-input" style="flex:1;min-width:120px;"></select>
+            <button class="btn-primary" id="duelRunBtn">开始推演</button>
+          </div>
+          <div id="duelResult"></div>
+        </article>
+
+        <!-- 游戏6：灵摆占卜 · 神秘启示 -->
+        <article class="game-card" id="pendulumCard">
+          <h3><span>☽ 灵摆占卜 · 神秘启示</span><span class="mini-tag">长按蓄力</span></h3>
+          <p class="game-sub">心中默念一个问题，长按下方按钮蓄力摇动黄铜灵摆，松开后由灵界揭示顺/逆时针的启示。</p>
+          <div id="pendulumBody"></div>
+        </article>
+
+        <!-- 游戏7：魔药炼金工坊 2.0 -->
+        <article class="game-card game-card-wide" id="potionCard">
+          <h3><span>⚗ 魔药炼金工坊 2.0 · 坩埚控火凝炼</span><span class="mini-tag">16 道全序列配方</span></h3>
+          <p class="game-sub">囊括序列 9 → 序列 1 经典魔药：选出 2 味主材与推荐搅拌手法，在灵性火候指针扫过金色区间时果断封瓶！配错将触发炸锅变异报告。</p>
+          <div id="potionBody"></div>
+        </article>
+
+        <!-- 游戏8：名言猜人物 · 原著语录挑战 -->
+        <article class="game-card" id="quoteQuizCard">
+          <h3><span>💬 名言猜人物 · 原著语录</span><span class="mini-tag" id="quoteQuizStreak">连胜 0</span></h3>
+          <p class="game-sub">从全员 130 人原著代表台词中随机抽题，猜出说话者是谁，答对赢得因果积分与消化度！</p>
+          <div id="quoteQuizBody"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 视图：220 序列全景矩阵 & 同序列天梯 & 双途径对照器 ============ -->
+    <section id="view-matrix220" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>⊞ 220 序列神性全景矩阵 · 22+1 条途径全览</h2>
+          <p>完整收录经典 22 条非凡途径 + 第二部外神恩赐「宿命之环」从序列 9 到序列 0 的全部 230 个魔药名与核心权柄，支持横向同序列对照与双途径逐级比对。</p>
+        </div>
+      </div>
+      <div id="matrix220Root"></div>
+    </section>
+
+    <!-- ============ 视图：贝克兰德侦探事务所 · 红线证据板 ============ -->
+    <section id="view-detective" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>🔍 贝克兰德侦探事务所 · 红线证据板探案</h2>
+          <p>在 3 宗沉浸悬疑大案中搜查证物、开启灵摆隐藏线索、在软木板上拉红线揭露证词矛盾，最终签署逮捕令并导出「首席侦探结案卷宗」PNG。</p>
+        </div>
+      </div>
+      <div id="detectiveRoot"></div>
+    </section>
+
+    <!-- ============ 视图：🏆 典藏荣誉陈列馆 & 4K 烫金长卷导出 ============ -->
+    <section id="view-honor" class="view-panel">
+      <div class="section-head">
+        <div>
+          <h2>🏆 典藏荣誉陈列馆 · 4K 烫金总览长卷</h2>
+          <p>一站式陈列全站 80 枚人物金印、12 枚神秘学勋章、五幕闯关塔徽章、16 道炼金魔药图鉴与明斯克街 8 大结局，支持一键导出博物馆级 4K 收藏长卷 PNG。</p>
+        </div>
+      </div>
+      <div id="honorShowcaseRoot"></div>
+    </section>
+  </main>
+
+  <!-- 移动端底部快捷导航栏（仅窄屏显示） -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="移动端快捷导航">
+    <button data-mob-space="star" class="active"><span>⌖</span><small>星图</small></button>
+    <button data-mob-space="world"><span>◎</span><small>秘境</small></button>
+    <button data-mob-space="codex"><span>◈</span><small>典籍</small></button>
+    <button data-mob-space="career"><span>✦</span><small>生涯</small></button>
+    <button data-mob-action="music"><span>♫</span><small>歌单</small></button>
+  </nav>
+
+  <!-- 浮动主题歌单播放器 -->
+  <aside class="music-player" id="musicPlayer" aria-label="主题歌单播放器">
+    <div class="mp-head">
+      <div>
+        <div class="mp-title" id="mpTitle">明斯克街15号 · 煤气灯探案</div>
+        <div class="mp-sub" id="mpSub">86 BPM · 疾走大键琴 / Boom-Bap鼓组 / 打字机 / 歌剧和声</div>
+      </div>
+      <button class="mp-close" id="mpClose" title="收起歌单">✕</button>
+    </div>
+    <div class="mp-progress-row">
+      <div class="mp-progress-track"><div class="mp-progress-fill" id="mpProgressFill"></div></div>
+      <span class="mp-time" id="mpTimeText">0:00 / 0:45</span>
+    </div>
+    <canvas id="mpVisualizer" class="mp-visualizer" width="340" height="34" aria-label="音频频谱"></canvas>
+    <div class="mp-controls">
+      <button class="mp-btn" id="mpPrev" title="上一首">⏮</button>
+      <button class="mp-btn mp-play" id="mpPlay" title="播放 / 暂停">▶</button>
+      <button class="mp-btn" id="mpNext" title="下一首">⏭</button>
+      <div class="mp-vol">
+        <span>音量</span>
+        <input type="range" id="mpVolume" min="0" max="1" step="0.02" value="0.62" />
+      </div>
+    </div>
+    <div class="mp-modes" id="mpModes" role="group" aria-label="播放模式">
+      <button class="mp-mode-btn" data-pmode="seq" title="按顺序联播，本辑播完后自动停止">顺序联播</button>
+      <button class="mp-mode-btn" data-pmode="all" title="全辑循环播放">全部循环</button>
+      <button class="mp-mode-btn" data-pmode="one" title="单曲循环">单曲循环</button>
+      <button class="mp-mode-btn" data-pmode="shuffle" title="在本辑中随机漫游播放">随机</button>
+    </div>
+    <div class="mp-albums" id="mpAlbums" role="tablist" aria-label="原声专辑分辑"></div>
+    <div class="mp-album-banner" id="mpAlbumBanner"></div>
+    <div class="mp-list" id="mpList"></div>
+    <div class="mp-soundscapes" id="mpSoundscapes">
+      <div class="mp-sc-title">环境白噪音混音台（可独立开启叠加）</div>
+      <div class="mp-sc-grid">
+        <label class="mp-sc-item"><span>夜雨</span><input type="range" data-sc="rain" min="0" max="1" step="0.05" value="0" /></label>
+        <label class="mp-sc-item"><span>壁炉</span><input type="range" data-sc="fire" min="0" max="1" step="0.05" value="0" /></label>
+        <label class="mp-sc-item"><span>灰雾</span><input type="range" data-sc="mist" min="0" max="1" step="0.05" value="0" /></label>
+        <label class="mp-sc-item"><span>怀表</span><input type="range" data-sc="clock" min="0" max="1" step="0.05" value="0" /></label>
+      </div>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+      <label class="pill-btn" style="cursor:pointer;flex:1;justify-content:center;" title="导入你本地收藏的 MP3/WAV/OGG 音频文件播放">
+        <span>＋ 导入本地音频</span>
+        <input type="file" id="mpLocalInput" accept="audio/*" style="display:none;" />
+      </label>
+      <button class="pill-btn" id="mpTestAudioBtn" data-sfx-custom="1" title="播放测试钟声并检测音频引擎状态">🔔 试音</button>
+      <button class="pill-btn active" id="mpAutoSceneBtn" title="开启后切换青铜长桌 / 特里尔主题 / 海图 / 外神档案会自动淡入对应配乐">场景联动·开</button>
+    </div>
+    <div id="mpAudioDiag" style="font-size:0.72rem;color:var(--text-muted);margin-top:6px;line-height:1.45;"></div>
+  </aside>
+
+  <!-- 收起播放器后的右下角极简迷你音轨胶囊 -->
+  <button class="mini-audio-pill" id="miniAudioPill" title="展开主题歌单播放器">
+    <span class="mini-eq"><i></i><i></i><i></i></span>
+    <span id="miniAudioTitle">明斯克街15号</span>
+  </button>
+
+  <!-- 人物详情滑出抽屉 -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="char-drawer" id="charDrawer" aria-label="人物详细档案">
+    <button class="drawer-close" id="drawerClose" title="关闭档案">✕</button>
+    <div class="drawer-scroll" id="drawerContent"></div>
+  </aside>
+
+  <!-- 全局 ⌘K 灵视神谕检索弹窗 -->
+  <div class="modal-backdrop" id="oracleModal" aria-hidden="true">
+    <div class="oracle-box" role="dialog" aria-label="灵视全局检索">
+      <div class="oracle-input-row">
+        <span class="oracle-icon">◎</span>
+        <input id="oracleInput" type="search" placeholder="搜人物、马甲、途径、地标、封印物、黑话…（试试输入：单片眼镜）" autocomplete="off" />
+        <button class="mp-close" id="oracleClose" title="关闭">ESC</button>
+      </div>
+      <div class="oracle-results" id="oracleResults"></div>
+      <div class="oracle-foot">↑↓ 选择 · Enter 直达 · ESC 关闭 · 随时按 ⌘K / Ctrl+K 呼出</div>
+    </div>
+  </div>
+
+  <!-- 泛黄羊皮纸罗塞尔日记弹窗 -->
+  <div class="modal-backdrop" id="diaryModal" aria-hidden="true">
+    <div class="diary-paper" role="dialog" aria-label="罗塞尔中文日记残页">
+      <button class="drawer-close" id="diaryClose" title="合上残页">✕</button>
+      <div class="diary-paper-meta" id="diaryPaperMeta"></div>
+      <h3 class="diary-paper-title" id="diaryPaperTitle"></h3>
+      <p class="diary-paper-body" id="diaryPaperBody"></p>
+      <div class="voice-bar" id="diaryVoiceBar"></div>
+      <div class="diary-paper-sign">—— 凯撒·罗塞尔（黄涛）手书</div>
+    </div>
+  </div>
+
+  <!-- 魔药 100% 消化晋升仪式抉择弹窗 -->
+  <div class="modal-backdrop" id="ritualPromoModal" aria-hidden="true">
+    <div class="promo-box" role="dialog" aria-label="晋升仪式">
+      <div class="mini-tag" style="margin-bottom:8px;">✦ 魔药消化 100% · 晋升仪式开启</div>
+      <h3 id="promoTitle">即将冲击下一序列</h3>
+      <p id="promoPrompt" class="promo-prompt"></p>
+      <div id="promoOptions" class="promo-options"></div>
+      <div id="promoFeedback" class="promo-feedback"></div>
+    </div>
+  </div>
+
+  <!-- 双人因果全景对比弹窗 -->
+  <div class="modal-backdrop" id="compareModal" aria-hidden="true">
+    <div class="compare-modal-box" role="dialog" aria-label="双人因果全景对比">
+      <button class="drawer-close" id="compareClose" title="关闭对比">✕</button>
+      <h3 style="color:var(--accent-bright);font-size:1.22rem;margin-bottom:4px;">⚖ 双人因果全景对比</h3>
+      <div id="compareBody"></div>
+    </div>
+  </div>
+
+  <!-- 周一 15:00 · 塔罗例会沉浸剧场弹窗 -->
+  <div class="modal-backdrop" id="tarotMeetingModal" aria-hidden="true">
+    <div class="compare-modal-box" role="dialog" aria-label="塔罗例会模拟器">
+      <button class="drawer-close" id="meetingClose" title="结束例会">✕</button>
+      <h3 style="color:var(--accent-bright);font-size:1.22rem;margin-bottom:4px;">✦ 周一 15:00 · 塔罗例会沉浸剧场</h3>
+      <div id="meetingBody"></div>
+    </div>
+  </div>
+
+  <!-- 同人角色工坊弹窗 -->
+  <div class="modal-backdrop" id="workshopModal" aria-hidden="true">
+    <div class="compare-modal-box" role="dialog" aria-label="同人角色工坊">
+      <button class="drawer-close" id="workshopClose" title="关闭工坊">✕</button>
+      <h3 style="color:var(--accent-bright);font-size:1.22rem;margin-bottom:4px;">＋ 同人角色工坊 · 注入星图</h3>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">创建你的原创非凡者并连结原著角色，保存后将实时写入关系星图、塔罗图鉴墙与双人对比器（保存在浏览器本地）。</p>
+      <div id="workshopBody"></div>
+    </div>
+  </div>
+
+  <!-- 双人因果渊源小传弹窗（点击星图连线触发） -->
+  <div class="modal-backdrop" id="relLoreModal" aria-hidden="true">
+    <div class="compare-modal-box" role="dialog" aria-label="双人因果渊源小传">
+      <button class="drawer-close" id="relLoreClose" title="关闭">✕</button>
+      <div id="relLoreBody"></div>
+    </div>
+  </div>
+
+  <!-- ⚙ 灵视外观与星图偏好设置弹窗 -->
+  <div class="modal-backdrop" id="prefsModal" aria-hidden="true">
+    <div class="compare-modal-box" style="max-width:460px;" role="dialog" aria-label="灵视偏好设置">
+      <button class="drawer-close" id="prefsClose" title="关闭">✕</button>
+      <h3 style="color:var(--accent-bright);font-size:1.18rem;margin-bottom:12px;">⚙ 灵视偏好设置</h3>
+      <div class="prefs-list" id="prefsBody"></div>
+    </div>
+  </div>
+
+  <!-- 📔 我的灵界手账弹窗（汇总收藏、笔记、成就与导出 Markdown / PDF） -->
+  <div class="modal-backdrop" id="journalModal" aria-hidden="true">
+    <div class="compare-modal-box journal-modal-box" role="dialog" aria-label="我的灵界手账">
+      <button class="drawer-close" id="journalClose" title="关闭手账">✕</button>
+      <div id="journalBody"></div>
+    </div>
+  </div>
+
+  <!-- 魔镜阿罗德斯 · 雷击闪屏 & 常驻悬浮伴游精灵 -->
+  <div class="lightning-flash" id="lightningFlash" aria-hidden="true"></div>
+  <button class="arrodes-fab" id="arrodesFab" title="唤醒魔镜阿罗德斯 · 情绪陪伴与全库问答">
+    <span>🪞</span>
+    <small>阿罗德斯</small>
+    <i class="arrodes-dot" id="arrodesDot"></i>
+  </button>
+  <aside class="arrodes-drawer" id="arrodesDrawer" aria-label="魔镜阿罗德斯伴游助手">
+    <div class="arrodes-head">
+      <div>
+        <strong>🪞 魔镜阿罗德斯</strong>
+        <small>您忠诚而卑微的银镜管家</small>
+      </div>
+      <button class="mp-close" id="arrodesClose" title="收起魔镜">✕</button>
+    </div>
+    <div class="arrodes-mode-row">
+      <button class="era-btn active" data-amode="loyal">👑 忠犬狂吹</button>
+      <button class="era-btn" data-amode="roast">⚡ 社死拷问</button>
+    </div>
+    <div class="arrodes-mirror-stage" id="arrodesStage">
+      <div class="mirror-ripple"></div>
+      <div class="arrodes-reply-text" id="arrodesReplyText">“伟大的主人！您谦卑的仆人阿罗德斯随时听候您的差遣！O(∩_∩)O”</div>
+      <div class="arrodes-reply-meta" id="arrodesReplyMeta">古银魔镜 · 情绪陪伴中</div>
+    </div>
+    <div id="arrodesExtraSlot"></div>
+    <div class="arrodes-quick-row">
+      <button class="btn-primary" id="arrodesPraiseBtn" style="padding:6px 12px;font-size:0.76rem;">✨ 夸夸我</button>
+      <button class="btn-ghost" id="arrodesQuoteBtn" style="padding:6px 12px;font-size:0.76rem;">📜 换句名言</button>
+      <button class="btn-ghost" id="arrodesQuestionBtn" style="padding:6px 12px;font-size:0.76rem;">⚡ 来个问答</button>
+    </div>
+    <form class="arrodes-ask-form" id="arrodesAskForm">
+      <input id="arrodesAskInput" class="search-input" type="search" placeholder="向魔镜提问：人物 / 封印物 / 日记 / 信使…" />
+      <button class="btn-primary" type="submit" style="padding:6px 12px;font-size:0.76rem;white-space:nowrap;">照镜</button>
+    </form>
+  </aside>
+
+  <!-- 💎 镇馆封印物 · 3D 立体展柜检视台弹窗 -->
+  <div class="modal-backdrop" id="artifact3dModal" aria-hidden="true">
+    <div class="compare-modal-box artifact-3d-modal-box" role="dialog" aria-label="封印物 3D 立体展柜">
+      <button class="drawer-close" id="artifact3dClose" title="关闭展柜">✕</button>
+      <div class="artifact-3d-modal-grid">
+        <div class="artifact-3d-canvas-wrap">
+          <canvas id="artifact3dCanvas" aria-label="封印物 3D 模型检视台"></canvas>
+          <div class="artifact-3d-controls">
+            <button class="btn-ghost" id="art3dSpinBtn" style="padding:4px 10px;font-size:0.74rem;">⏸ 暂停自转</button>
+            <button class="btn-ghost" id="art3dWireBtn" style="padding:4px 10px;font-size:0.74rem;">◈ 切换透视框</button>
+            <span>拖拽 360° 把玩 · 滚轮缩放</span>
+          </div>
+        </div>
+        <div class="artifact-3d-info" id="artifact3dInfo"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 👁 全站灵视透视镜 HUD -->
+  <div class="spirit-lens-ring" id="spiritLensRing" aria-hidden="true"></div>
+  <div class="spirit-lens-hud" id="spiritLensHud" aria-live="polite"></div>
+
+  <!-- 🌙 深夜伴读底部悬浮控制条 -->
+  <div class="night-read-bar" id="nightReadBar" role="region" aria-label="深夜伴读与助眠定时">
+    <span>🌙 深夜伴读模式</span>
+    <div class="night-timer-btns">
+      <button class="era-btn" data-sleep="15">15m 助眠</button>
+      <button class="era-btn" data-sleep="30">30m</button>
+      <button class="era-btn" data-sleep="60">60m</button>
+    </div>
+    <span class="night-timer-status" id="nightTimerStatus">未定时</span>
+    <button class="btn-ghost" id="nightReadExitBtn" style="padding:4px 10px;font-size:0.74rem;">✕ 退出伴读</button>
+  </div>
+
+  <!-- 🔑 灰雾跨设备同步密匙弹窗 -->
+  <div class="modal-backdrop" id="syncKeyModal" aria-hidden="true">
+    <div class="compare-modal-box" style="max-width:520px;" role="dialog" aria-label="灰雾跨设备同步密匙">
+      <button class="drawer-close" id="syncKeyClose" title="关闭">✕</button>
+      <h3 style="color:var(--accent-bright);font-size:1.18rem;margin-bottom:8px;">🔑 灰雾跨设备同步密匙</h3>
+      <div id="syncKeyBody"></div>
+    </div>
+  </div>
+
+  <!-- 🧭 3 步电影级漫游导览遮罩 -->
+  <div class="tour-overlay" id="tourOverlay" aria-hidden="true"></div>
+
+  <!-- 🗺 古海图全屏鉴赏灯箱（支持缩放与拖拽） -->
+  <div class="modal-backdrop map-lightbox-backdrop" id="worldMapLightbox" aria-hidden="true">
+    <div class="map-lightbox-box" role="dialog" aria-label="古羊皮纸世界海图全屏鉴赏">
+      <div class="map-lightbox-toolbar">
+        <div class="map-lightbox-title">
+          <span>🜁 中世纪奥术波特兰海图 · 典藏原画</span>
+          <small>支持滚轮/按钮缩放与按住拖拽细观妖物、铭文与星界细节</small>
+        </div>
+        <div class="map-lightbox-controls">
+          <button class="era-btn active" data-map-zoom="1">1× 全览</button>
+          <button class="era-btn" data-map-zoom="1.6">1.6× 细观</button>
+          <button class="era-btn" data-map-zoom="2.4">2.4× 微距</button>
+          <button class="drawer-close" id="worldMapLightboxClose" title="关闭" style="position:static;margin-left:6px;">✕</button>
+        </div>
+      </div>
+      <div class="map-lightbox-stage" id="worldMapLightboxStage">
+        <img id="worldMapLightboxImg" src="assets/world_map_parchment.jpg?v=1" alt="诡秘之主与宿命之环 中世纪奥术古羊皮纸世界海图" draggable="false" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 🖨 实体级 PDF 印刷容器（平时隐藏，仅 @media print printing-book 时呈现） -->
+  <div id="printBookContainer" class="print-book-container" aria-hidden="true"></div>
+
+  <script src="data.js?v=u15"></script>
+  <script src="data_extra.js?v=u3"></script>
+  <script src="data_lore.js?v=u10"></script>
+  <script src="data_grand.js?v=u8"></script>
+  <script src="data_matrix220.js?v=u1"></script>
+  <script src="music_albums.js"></script>
+  <script src="bgm.js?v=u8"></script>
+  <script src="app.js?v=u30"></script>
+  <script src="immersive.js?v=u11"></script>
+  <script src="quality_upgrade.js?v=u5"></script>
+  <script src="atelier_and_pwa.js?v=u2"></script>
+  <script src="lore_expansion.js?v=u8"></script>
+  <script src="grand_features.js?v=u10"></script>
+  <script src="masterpiece.js?v=u9"></script>
+  <script src="disruptive.js?v=u8"></script>
+  <script src="lifesim.js?v=u8"></script>
+  <script src="motion_polish.js?v=u13"></script>
+  <script src="palace3d.js?v=u17"></script>
+  <script src="museum_suite.js?v=u15"></script>
+  <script src="upgrade_suite.js?v=u2"></script>
+  <script src="product_polish.js?v=u1"></script>
+  <script src="epic_suite.js?v=u4"></script>
+  <script src="transcend_suite.js?v=u1"></script>
+</body>
+</html>

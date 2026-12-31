@@ -1,0 +1,18 @@
+{
+  "name": "诡秘之主 × 宿命之环 · 互动设定集与关系星图",
+  "short_name": "诡秘星图",
+  "description": "《诡秘之主》与《宿命之环》全人物关系星图、三辑36首原创原声、塔罗例会剧场、同人角色工坊与离线典藏百科。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0e13",
+  "theme_color": "#d4af37",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
